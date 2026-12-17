@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>语义模型管理 · 跨模型移动资源</title>
+<title>语义模型管理 · 跨模型移动</title>
 <style>
 
 :root{--fontSizeLG:16px;--lineHeightLG:24px;--blue:#1677ff;--active:#e6f4ff;--ink:#1f3455;--muted:#5c6b82;--soft:#8995a9;--line:#e1e7f0;--edge:#d6deeb;--bg:#f7f9fc;--red:#d83136;--green:#0ba389;--bar:44px}
@@ -98,6 +98,15 @@ button,.btn,.iconbtn,.check,.select,.search,.leaf,.groupRow,.item,.tag{border-ra
 .preview .visual .sumBox{gap:4px}.sumBox .sumIcon{margin-bottom:28px}
 .detailhead:not(.calHead)+.preview .sumBox h2{font-size:22px;line-height:28px}
 .detailhead:not(.calHead)+.preview .sumBox .big{font-size:42px;line-height:56px}
+.modal .target[aria-disabled=true]{color:#a6afc2;cursor:not-allowed;background:transparent}
+.target[aria-disabled=true] svg{opacity:.38}
+.modal.result{width:min(600px,100%);height:min(400px,calc(100dvh - var(--bar) - 24px));display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;padding:24px;gap:16px;font-size:12px;text-align:center}
+.result>*{flex:none;max-width:100%}.result .statusIcon{width:64px;height:64px;display:grid;place-items:center}
+.result .statusIcon svg{width:64px;height:64px}.result h2{font-size:14px;font-weight:600;line-height:22px;margin:0 0 8px}.result p{line-height:20px;margin:0}
+.result .reason{width:450px;text-align:left;line-height:20px;background:#edf1f6;border-radius:6px;color:#405575;padding:12px 16px 12px 31px;margin:0;overflow:auto;max-height:120px;overflow-wrap:anywhere}.result li+li{margin-top:8px}
+.result .row{gap:10px;flex-wrap:wrap;justify-content:center}.result .btn{padding:0 12px}
+#tip{font-size:12px;padding:4px 8px}
+#tip.below:before{content:'';border:6px solid transparent;border-bottom-color:#23334b;position:absolute;top:-12px;left:calc(50% - 6px)}.modal.result{border-radius:6px}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><symbol id="i-hub" viewBox="0 0 256 256" fill="none" >
 <path d="M122.289 28.0761C125.998 25.9383 130.565 25.9383 134.274 28.0761L184.074 56.7792C187.79 58.9216 190.081 62.8864 190.081 67.1767V102.847L221.842 121.154C225.558 123.297 227.85 127.262 227.85 131.552V188.924C227.85 193.214 225.558 197.178 221.842 199.321L172.043 228.025C168.334 230.162 163.766 230.162 160.058 228.025L128.284 209.71L96.5108 228.025C92.8018 230.162 88.2344 230.162 84.5255 228.025L34.7266 199.321C31.0096 197.178 28.7189 193.214 28.7188 188.924V131.552C28.7188 127.262 31.0096 123.297 34.7266 121.154L66.4834 102.85V67.1767C66.4834 62.8864 68.7733 58.9216 72.4903 56.7792L122.289 28.0761ZM172.184 110.506C169.589 106.201 164.013 104.786 159.681 107.333L128.514 125.66L97.3506 107.333C93.0181 104.786 87.4418 106.201 84.8477 110.506C82.2011 114.898 83.6703 120.607 88.1084 123.175L119.405 141.286L119.073 182.662C119.034 187.687 123.046 191.81 128.071 191.904C133.198 192 137.408 187.873 137.413 182.745L137.455 141.383L168.922 123.175C173.36 120.607 174.83 114.898 172.184 110.506Z" fill="currentColor"/>
@@ -554,8 +563,8 @@ const models=[
  ['会员分析模型','会员交易','会员档案','沈辰','12-13 16:28'],
  ['库存分析模型','库存日报','调拨记录','林夏','12-12 14:18'],
  ['采购分析模型','采购订单','采购入库','周宁','12-11 10:56'],
- ['人力资源模型','员工档案','考勤记录','陈悦','12-10 14:06']
-].map(([name,table,other,owner,time],id)=>({id,name,table,other,owner,time,net:[0,0,0,0,1,1,2][id]}))
+ ['人力资源模型','员工档案','考勤记录','陈悦','12-10 14:06'],['区域分析模型','区域流水','区域档案','陈悦','12-10 15:06']
+].map(([name,table,other,owner,time],id)=>({id,name,table,other,owner,time,net:[0,0,0,0,1,1,2,0][id]}))
 const seeds=[
  [['销售额','SUM(实付金额)',1268400,['销售表现']],['订单数','COUNTD(订单编号)',8576,['销售表现']],['客单价','SUM(实付金额) / COUNTD(订单编号)',147.9,['销售表现']],['退货金额','SUM(退款金额)',32480],['净销售额','实付金额 - 退款金额'],['订单毛利','实付金额 - 商品成本'],['折扣金额','原价 - 实付金额']],
  [['营业收入','SUM(收入金额)',2451000],['营业成本','SUM(成本金额)',1542330],['利润总额','SUM(利润金额)',908670],['预算差额','收入金额 - 预算金额'],['利润率','利润金额 / 收入金额']],
@@ -563,11 +572,11 @@ const seeds=[
  [['新增会员数','COUNTD(新会员编号)',3981],['复购人数','COUNTD(复购会员编号)',2423],['会员积分','消费金额 × 积分系数'],['净销售额','会员交易金额 - 会员退款金额'],['折扣金额','会员优惠金额 + 优惠券金额']],
  [['库存量','SUM(库存数量)',32560],['库存金额','库存数量 × 成本单价']],
  [['采购量','SUM(采购数量)',8610],['采购金额','采购数量 × 采购单价']],
- [['在职人数','COUNTD(员工编号)',591],['出勤时长','下班时间 - 上班时间']]
+ [['在职人数','COUNTD(员工编号)',591],['出勤时长','下班时间 - 上班时间']],[['区域数','COUNTD(区域编号)',12]]
 ]
 const title={metric:'指标',calc:'计算字段',dataset:'数据集'}
 const init=()=>seeds.flatMap((rows,i)=>rows.map(([name,exp,value,path=[]],j)=>({id:i*100+j,name,exp,value,path,type:value===undefined?'calc':'metric',origin:i,at:i})))
-let items,active,screen,focusId,filter,query,groups,step,last,cut,tab,dimension,timer,openModels
+let pending,items,active,screen,focusId,filter,query,groups,step,last,cut,tab,dimension,timer,openModels
 const m=i=>models[i],name=i=>m(i).name,res=id=>items.find(x=>x.id===id)
 const linked=(a,b)=>a===b||(a!==cut&&b!==cut&&m(a).net===m(b).net)
 const peers=id=>models.filter(x=>x.id!==id&&linked(id,x.id))
@@ -578,13 +587,13 @@ const icon=x=>`<span class="resIcon ${x.type}">${ic(x.type==='dataset'?'Table2':
 const search=(id,placeholder,value='')=>`<label class="search">${ic('search')}<input autocomplete="off" id="${id}" placeholder="${placeholder}" aria-label="${placeholder}" value="${esc(value)}"><button aria-label="清空搜索" data-act="clear" data-input="${id}">${ic('X',14)}</button></label>`
 const empty=(msg,sub='')=>`<div class="empty">${ic('search',28)}<b>${msg}</b><small>${sub}</small></div>`
 function reset(){
- closed=new Set([1,2]);chosenFolder=-1;onlyLinked=false;mini=false;items=init();last=null;cut=null;step=null;query='';filter='';openModels=[];active=0;focusId=0;screen='home';groups={};tab=0;dimension='月份';clearTimeout(timer);$('notice').innerHTML='';render()
+ closed=new Set([1,2]);chosenFolder=-1;onlyLinked=false;mini=false;items=init();pending=new Set([7]);last=null;cut=null;step=null;query='';filter='';openModels=[];active=0;focusId=0;screen='home';groups={};tab=0;dimension='月份';clearTimeout(timer);$('notice').innerHTML='';render()
 }
 function notify(msg,warn=false){
  clearTimeout(timer);$('notice').innerHTML=ic(warn?'error':'done',18,warn?'error':'fine')+msg;timer=setTimeout(()=>$('notice').innerHTML='',3200)
 }
 let closed,chosenFolder,onlyLinked,mini,zoom,showProps
-const folders=[['经营管理',[0,1,2,3]],['供应链管理',[4,5]],['人力资源',[6]]]
+const folders=[['经营管理',[0,1,2,3,7]],['供应链管理',[4,5]],['人力资源',[6]]]
 function frame(){
  return `<header class="top between"><div class="row"><div class="brand center"><svg width="30" height="30" viewBox="0 0 30 30"><path fill="#0079cd" d="M0 30V8Q0 0 8 0V11H18V20H8V30Z"/><path fill="#22afe3" d="M10 0H29V22Q29 30 21 30V9H10Z"/></svg></div><b>FineBI v7.5 Demo</b></div><div class="row">${ic('ShieldCheck')}<span class="agent">Data Agent</span><span class="row desktopOnly">简体中文 ${ic('ChevronDown')}</span>${ic('Folder')}${ic('ClipboardCheck')}${ic('Bell')}<span class="row">${ic('UserRound')} 陆晨 ${ic('ChevronDown')}</span></div></header>
  <div class="shell"><nav class="rail">${[['directory','目录'],['analysis','我的分析'],['catalog','数据目录'],['hub','模型指标'],['settings','管理系统'],['delete','回收站']].map(([i,t])=>`<div class="${i==='hub'?'active':''}">${ic(i,22)}${t}</div>`).join('')}</nav>
@@ -743,22 +752,24 @@ function list(){
  return group(t)
  }).join('')||moveEmpty(owned(s.src).length?'未找到匹配的指标或计算字段':'暂无可移动的指标或计算字段')
  $('quantity').innerHTML=`<span class="selectionCount">已选 <span class="blue">${ids.size}</span> 项</span>${ids.size?'<button class="action" data-act="deselect">清空</button>':''}`
- $('next').disabled=!ids.size
+ $('next').disabled=!ids.size||pending.has(s.src)
  }else{
  const available=peers(s.src)
- $('results').innerHTML=available.filter(a=>a.name.includes(s.search.trim())).map(a=>`<button class="item target ${a.id===s.dest?'selected':''}" data-act="target" role="option" aria-selected="${a.id===s.dest}" data-id="${a.id}">${ic('Share2',16,'blue')}${a.name}</button>`).join('')||moveEmpty(available.length?'未找到匹配的语义模型':null)
+ $('results').innerHTML=available.filter(a=>a.name.includes(s.search.trim())).map(a=>`<button class="item target ${a.id===s.dest?'selected':''}" data-act="target" ${pending.has(a.id)?'aria-disabled="true" data-tip="该语义模型有未提交内容，请提交后再选择。"':''} role="option" aria-selected="${a.id===s.dest}" data-id="${a.id}">${ic('Share2',16,'blue')}${a.name}</button>`).join('')||moveEmpty(available.length?'未找到匹配的语义模型':null)
  $('quantity').innerHTML=s.retry?'待重试 <span class="blue">'+ids.size+'</span> 项':''
- $('confirm').disabled=s.dest===null||!linked(s.src,s.dest)||!ids.size
+ $('confirm').disabled=s.dest===null||pending.has(s.dest)||!linked(s.src,s.dest)||!ids.size
  }}
 function dialog(){
  const s=step
  $('app').inert=!!s
  $('overlay').innerHTML=''
  if(!s)return
+ if(s.phase===3){resultDialog(s);return}
  const one=s.phase===1, noTargets=one&&!peers(s.src).length
  $('overlay').innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="dialogHead between"><h2 id="modalTitle">跨模型移动资源</h2><button class="iconbtn" aria-label="关闭" data-act="cancel">${ic('X',18)}</button></div>
+ <div class="dialogHead between"><h2 id="modalTitle">跨模型移动</h2><button class="iconbtn" aria-label="关闭" data-act="cancel">${ic('X',18)}</button></div>
  <div class="dialogBody">
+ ${one&&pending.has(s.src)?`<div class="alert" role="alert">${ic('error',16,'error')}当前语义模型有未提交内容，请提交后再移动。</div>`:''}
  ${s.warning?`<div role="alert" class="alert">${ic('error',16,'error')}${s.warning}</div>`:''}
  ${one?`<div class="row"><span class="muted">来源模型</span>${ic('Share2',16,'blue')}<b>${name(s.src)}</b></div>`:'<div class="row">请选择一个目标语义模型</div>'}
  ${noTargets?moveEmpty():''}
@@ -771,48 +782,50 @@ function dialog(){
 function conflict(x,dest){
  return owned(dest).some(y=>x.type===y.type&&x.name===y.name&&(x.type==='calc'||JSON.stringify(x.path)===JSON.stringify(y.path)))
 }
+function resultDialog(s){
+ const {dest,ok,errors}=s.result
+ const count=errors.length
+ const heading=!count?'移动成功':ok.length?'部分移动失败':'移动失败'
+ const icon=!count?'<path d="M19 32l9 9 17-18"/>':'<path d="M32 17v15"/><circle cx="32" cy="45" r="4" stroke="none" fill="white"/>'
+ const lines=new Map()
+ for(const [resource,reason] of errors)lines.set(reason,[...(lines.get(reason)||[]),resource])
+ const details=[...lines].map(([why,rows])=>`<li>移动失败的资源：${rows.map(esc).join('、')}<br>详细原因：${esc(why)}</li>`).join('')
+ $('overlay').innerHTML=`<section class="modal result" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="statusIcon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${!count?'#20bb88':'#faab22'}"/><g stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">${icon}</g></svg></div>
+ <div><h2 id="modalTitle">${heading}</h2>${count?`<p>移动失败（${count} 个资源）</p>`:''}${ok.length?`<p>已成功移动 ${ok.length} 个资源至「${name(dest)}」</p>`:''}</div>
+ <div class="row"><button class="btn" data-act="cancel">我知道了</button>${ok.length?`<button class="btn ${count?'':'primary'}" data-act="openTarget">打开目标语义模型</button>`:''}${count?`<button class="btn primary" data-act="retry">${s.ids.size?(!linked(s.src,dest)?'重新选择目标':'重试失败项'):'重新选择资源'}</button>`:''}</div>
+ ${details?`<ul class="reason">${details}</ul>`:''}</section>`
+ document.querySelector('.result .primary').focus()
+}
 function commit(){
  const {src,dest,ids}=step
- if(dest===null||!linked(src,dest)||src===dest){step.warning='目标模型已断开，请重新选择。';step.dest=null;dialog();return}
- if(!ids.size)return
- const ok=[],retry=[],failed=[]
+ if(!ids.size||step.phase!==2)return
+ const ok=[],retry=[],errors=[]
+ const blocked=pending.has(src)?'来源语义模型有未提交内容，请提交后再移动。':pending.has(dest)?'目标语义模型有未提交内容，请提交后再选择。':dest===null||!linked(src,dest)||src===dest?'目标语义模型已断开，请重新选择。':''
  for(const id of ids){
   const x=res(id)
   if(!x||x.at!==src||invalid(x)){
-   failed.push('「'+esc(x?.name||'所选资源')+'」'+(!x?'已不存在':x.at!==src?'已被移走':'已失效'))
-  }else if(conflict(x,dest)){
+   errors.push([x?.name||'所选资源',!x?'资源已不存在。':x.at!==src?'资源已被移走。':'资源已失效。'])
+  }else if(blocked||conflict(x,dest)){
+   errors.push([x.name,blocked||name(dest)+'中已有同名'+title[x.type]+'。'])
    retry.push(id)
   }else ok.push(id)
  }
- if(ok.length){
-  last={src,dest,ids:ok}
-  for(const id of ok)res(id).at=dest
- }
- const count=ids.size-ok.length
- if(!count){
-  step=null;openModel(dest,ok[0]);notify(`已将 ${ok.length} 项资源移至「${name(dest)}」`);return
- }
- const msg=ok.length?`部分失败，已移动 ${ok.length} 项，${count} 项未移动`:count===1?'移动失败':'全部失败，'+count+' 项均未移动'
- const details=[]
- for(const kind of ['calc','metric']){
-  const names=retry.map(res).filter(x=>x.type===kind).map(x=>'「'+esc(x.name)+'」')
-  if(names.length)details.push(name(dest)+'中已有同名'+title[kind]+names.join('、'))
- }
- details.push(...failed)
- const warning=details.join('。')+'。'+(retry.length?'请更换目标或解决重名后重试。':'请重新选择可用资源。')
- Object.assign(step,{ids:new Set(retry),retry:!!retry.length,phase:retry.length?2:1,warning,dest:null,q:'',search:'',folded:new Set()})
+ if(ok.length){last={src,dest,ids:ok};for(const id of ok)res(id).at=dest}
+ Object.assign(step,{ids:new Set(retry),retry:!!retry.length,phase:3,result:{dest,ok,errors},warning:'',dest:null,q:'',search:'',folded:new Set()})
  render()
- notify(msg+(retry.length===count?'，'+(count===1?title[res(retry[0]).type]:'资源')+'重名':'，请检查资源状态'),true)
 }
 function scenario(){
- let state=cut!==null?name(cut)+' 已断开':step?step.phase===1?'可同时选择指标和计算字段':step.dest===null?'选择目标后可模拟提交前断连':'可模拟提交前断连':last?name(last.src)+' → '+name(last.dest)+' · 已移动 '+last.ids.length+' 项':'悬停「销售分析模型」，点击行末的 ⋮ → 跨模型移动资源'
+ let state=cut!==null?name(cut)+' 已断开':step?step.phase===1?'可同时选择指标和计算字段':step.dest===null?'选择目标后可模拟提交前断连':'可模拟提交前断连':last?name(last.src)+' → '+name(last.dest)+' · 已移动 '+last.ids.length+' 项':'悬停「销售分析模型」，点击行末的 ⋮ → 跨模型移动'
  if(!last&&!step&&screen==='edit'&&cut===null)state='返回「语义模型」页签，从模型行的更多菜单发起跨模型移动'
- if(!last&&!step&&screen==='home'&&(query||closed.has(0)))state='悬停语义模型，点击行末的 ⋮ → 跨模型移动资源'
+ if(!last&&!step&&screen==='home'&&(query||closed.has(0)))state='悬停语义模型，点击行末的 ⋮ → 跨模型移动'
  if(step?.phase===2&&step.src===0&&step.dest===null&&cut===null&&[...step.ids].some(id=>conflict(res(id),3)))state='选择「会员分析模型」可体验重名冲突'
  if(step?.retry&&cut===null)state='仅保留可重试的失败项，已移动的资源不受影响'
  if(step?.phase===1&&!peers(step.src).length)state='当前模型暂无可选目标'
+ if(step?.phase===3)state=step.result.ok.length?'可直接打开目标语义模型核对结果':'查看失败原因后重新选择'
+ if(step?.phase===1&&pending.has(step.src))state='可继续勾选，在演示栏模拟提交后继续'
+ const demoId=step?.phase===1?step.src:step?.dest??step?.pendingId??7
  $('scenario').innerHTML=`<div class="row ellipsis"><span class="row demo">${ic('FlaskConical')} 交互演示</span><span class="divider"></span><span class="ellipsis muted scenarioText">${state}</span></div>
- <div class="row">${step&&cut===null&&step.phase===1?'':`<button class="btn" data-act="simulate" ${step&&cut===null&&step.dest===null?'disabled':''}>${ic(cut===null?'unlink':'link',15)}${cut!==null?'恢复连通':!last&&!step?'体验移动后断连':'模拟断连'}</button>`}<button class="action" data-act="reset">${ic('RotateCcw',15)}重置</button></div>`
+ <div class="row">${step&&step.phase!==3&&(step.phase===1||step.dest!==null||step.pendingId!=null||peers(step.src).some(x=>x.id===7))?`<button class="btn" data-act="pending">${pending.has(demoId)?'模拟提交':'模拟未提交'} · ${step.phase===1?'来源':step.dest===null&&!step.pendingId?'区域模型':'目标'}</button>`:''}${step?.phase===3||step&&cut===null&&step.phase===1?'':`<button class="btn" data-act="simulate" ${step&&cut===null&&step.dest===null?'disabled':''}>${ic(cut===null?'unlink':'link',15)}${cut!==null?'恢复连通':!last&&!step?'体验移动后断连':'模拟断连'}</button>`}<button class="action" data-act="reset">${ic('RotateCcw',15)}重置</button></div>`
 }
 function simulate(){
  clearTimeout(timer);$('notice').innerHTML=''
@@ -823,8 +836,7 @@ function simulate(){
 
  }else if(step){
  if(step.dest===null)return
- cut=step.dest;step.dest=null;step.search='';step.warning='「'+name(cut)+'」已断开，请重新选择目标语义模型。'
- dialog();scenario()
+ cut=step.dest;commit()
  }else{
  if(!last){last={src:0,dest:1,ids:[0,4]};last.ids.forEach(id=>res(id).at=1)}
  cut=last.dest
@@ -853,7 +865,7 @@ document.addEventListener('click',ev=>{
  case 'mini':mini=!mini;render();break
  case 'linked':onlyLinked=!onlyLinked;render();break
  case 'outside':notify('此操作不在移动演示范围内');break
- case 'modelMenu':menu(b,[['modelAction0','重命名'],['modelAction1','移动到'],['modelAction2','跨模型移动资源','start'],['modelAction3','删除']]);break
+ case 'modelMenu':menu(b,[['modelAction0','重命名'],['modelAction1','移动到'],['modelAction2','跨模型移动','start'],['modelAction3','删除']]);break
  case 'resMenu':menu(b,[['TextCursorInput','重命名'],['PencilLine','编辑'],['Copy','复制'],['delete','删除']]);break
  case 'tabsMenu':menu(b,[['home','语义模型','home'],...openModels.map(i=>['Share2',name(i),'open',i])]);break
  case 'preview':detail();if(!invalid(res(focusId)))notify('已刷新预览');break
@@ -873,9 +885,16 @@ document.addEventListener('click',ev=>{
  case 'pick':if(s.ids.has(id))s.ids.delete(id);else s.ids.add(id);refreshList(b);break
  case 'toggleGroup':{let rows=choices(kind).filter(x=>!invalid(x)),all=rows.every(x=>s.ids.has(x.id));rows.forEach(x=>all?s.ids.delete(x.id):s.ids.add(x.id));refreshList(b);break}
  case 'deselect':s.ids.clear();refreshList();break
- case 'next':if(s.ids.size){s.phase=2;s.warning='';dialog();scenario()}break
+ case 'next':if(s.ids.size&&!pending.has(s.src)){s.phase=2;s.warning='';dialog();scenario()}break
  case 'prev':s.phase=1;s.retry=false;s.warning='';dialog();scenario();break
- case 'target':if(s.retry)$('notice').innerHTML='';s.dest=id;s.warning='';if(document.querySelector('.dialogBody .alert'))document.querySelector('.dialogBody .alert').remove();refreshList(b);scenario();break
+ case 'target':if(pending.has(id))break;if(s.retry)$('notice').innerHTML='';s.dest=id;s.warning='';if(document.querySelector('.dialogBody .alert'))document.querySelector('.dialogBody .alert').remove();refreshList(b);scenario();break
+ case 'pending':{
+ const k=s.phase===1?s.src:s.dest??s.pendingId??7
+ if(pending.has(k)){pending.delete(k);s.warning='';s.pendingId=null}
+ else{pending.add(k);if(s.phase===2){s.pendingId=k;s.dest=null;s.warning='目标语义模型有未提交内容，请提交后再选择或改选其他模型。'}}
+ dialog();scenario();break}
+ case 'retry':s.phase=s.ids.size&&!pending.has(s.src)?2:1;s.result=null;dialog();scenario();break
+ case 'openTarget':{const {dest,ok}=s.result;step=null;openModel(dest,ok[0]);break}
  case 'confirm':commit();break
  case 'cancel':cancel();break
  case 'reset':reset();notify('已重置演示数据');break
@@ -899,7 +918,7 @@ document.addEventListener('keydown',ev=>{
  if(!step)return
  if(ev.key==='Escape'){cancel();return}
  if(step.phase===2&&['ArrowDown','ArrowUp'].includes(ev.key)){
- const opts=[...document.querySelectorAll('.target')];if(!opts.length)return
+ const opts=[...document.querySelectorAll('.target:not([aria-disabled=true])')];if(!opts.length)return
  ev.preventDefault();let k=opts.indexOf(document.activeElement)
  opts[k===-1?0:(k+(ev.key==='ArrowDown'?1:-1)+opts.length)%opts.length].focus();return
  }
@@ -915,7 +934,7 @@ function tooltip(e){
  t.textContent=el.dataset.tip;t.style.display='block'
  const r=el.getBoundingClientRect()
  t.style.left=Math.max(8,Math.min(innerWidth-t.offsetWidth-8,r.left+(r.width-t.offsetWidth)/2))+'px'
- t.style.top=(r.top>t.offsetHeight+12?r.top-t.offsetHeight-7:r.bottom+7)+'px'
+ t.classList.toggle('below',el.matches('.target'));t.style.top=(!el.matches('.target')&&r.top>t.offsetHeight+12?r.top-t.offsetHeight-7:r.bottom+7)+'px'
 }
 for(let evt of ['mouseover','focusin'])document.addEventListener(evt,tooltip)
 for(let evt of ['mouseout','focusout','scroll'])document.addEventListener(evt,()=>$('tip').style.display='none',true)

@@ -28,7 +28,7 @@ h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:17px}h3{font-size:14px}strong
 .details{padding:20px;background:var(--bg);border-left:1px solid var(--line);width:clamp(230px,24vw,294px);flex:none;overflow:auto}.details section{margin-top:22px}.details section h3{margin-bottom:6px}.tag{font-size:13px;display:inline-block;background:#e7ebf2;border-radius:2px;padding:1px 5px;margin:2px 3px 2px 0}.tag em{font-style:normal;color:#00a997;padding-right:4px}.tag.txt em{color:#5987e5}
 .preview{display:flex;min-height:0;flex:1}.visual{overflow:auto;padding:20px;flex:1;min-width:0}.filters{gap:10px;flex-wrap:wrap}.select{position:relative;display:flex;align-items:center;gap:8px;border-radius:5px;border:1px solid var(--edge);height:32px;padding:0 8px;flex:1;min-width:140px;font-size:13px}.select select{cursor:pointer;position:absolute;inset:0;width:100%;opacity:0}.select:focus-within{border-color:var(--blue)}.selVal{background:#edf2f9;padding:0 4px}.sumBox{text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:280px;height:90%}.sumIcon{background:linear-gradient(135deg,#38d8bf,#16aff6);width:44px;height:44px;border-radius:10px;color:white}.big{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
 .chartTop{margin:32px 8px 0}.plot{margin-top:28px;position:relative;display:flex;align-items:stretch;padding:0 12px 0 52px;height:clamp(170px,29vh,330px)}.gridline{position:absolute;left:52px;right:0;border-top:1px dashed var(--line);color:var(--muted);font-size:12px}.gridline>span{position:absolute;white-space:nowrap;right:calc(100% + 10px);top:-10px}.column{flex:1;position:relative;display:flex;justify-content:center;align-items:flex-end}.column span{position:absolute;top:calc(100% + 9px);font-size:12px;color:var(--muted);white-space:nowrap}.column i{display:block;background:#458aff;width:54%;max-width:56px;border-radius:3px 3px 0 0}.column:hover i{background:#166eee}.altPanel{padding:20px;overflow:auto;flex:1}.altLine{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);min-height:44px;padding:0 8px}
-.alert{background:#fff3f1;border:1px solid #ffccc7;border-radius:6px;padding:10px 12px;gap:8px;display:flex;align-items:flex-start;font-size:13px;color:var(--ink)}.alert svg{margin-top:2px;flex:none}.fault{margin-top:18px}.empty{min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--muted);text-align:center;font-size:14px;padding:20px}.empty svg{color:#9cacc4}.empty.error svg{color:var(--red)}
+.alert{max-height:100px;overflow:auto;flex-shrink:0}.alert svg{flex-shrink:0}#notice:not(:empty){white-space:normal!important;text-align:left}.alert{background:#fff3f1;border:1px solid #ffccc7;border-radius:6px;padding:10px 12px;gap:8px;display:flex;align-items:flex-start;font-size:13px;color:var(--ink)}.alert svg{margin-top:2px;flex:none}.fault{margin-top:18px}.empty{min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--muted);text-align:center;font-size:14px;padding:20px}.empty svg{color:#9cacc4}.empty.error svg{color:var(--red)}
 #scenario{height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-top:1px solid #dbe3f0;background:#f3f6fc;font-size:13px;gap:8px;position:relative;z-index:11}#scenario .row{gap:14px}#scenario .btn{height:28px;padding:0 10px;font-size:13px;border-radius:5px}#scenario .demo{font-weight:600;color:#456087;gap:6px}#scenario .action{font-size:13px}
 #overlay:not(:empty){position:fixed;inset:0 0 var(--bar);z-index:10;display:grid;place-items:center;background:rgba(11,25,48,.35);padding:12px}
 .modal{max-width:calc(100vw - 32px);width:640px;height:min(520px,calc(100dvh - var(--bar) - 24px));background:white;border-radius:8px;box-shadow:0 12px 38px #071d4233;overflow:hidden;display:flex;flex-direction:column}
@@ -560,7 +560,7 @@ const seeds=[
  [['销售额','SUM(实付金额)',1268400,['销售表现']],['订单数','COUNTD(订单编号)',8576,['销售表现']],['客单价','SUM(实付金额) / COUNTD(订单编号)',147.9,['销售表现']],['退货金额','SUM(退款金额)',32480],['净销售额','实付金额 - 退款金额'],['订单毛利','实付金额 - 商品成本'],['折扣金额','原价 - 实付金额']],
  [['营业收入','SUM(收入金额)',2451000],['营业成本','SUM(成本金额)',1542330],['利润总额','SUM(利润金额)',908670],['预算差额','收入金额 - 预算金额'],['利润率','利润金额 / 收入金额']],
  [['门店数','COUNTD(门店编号)',96],['进店人数','SUM(进店人次)',42020],['人均消费','消费金额 / 消费人数']],
- [['新增会员数','COUNTD(新会员编号)',3981],['复购人数','COUNTD(复购会员编号)',2423],['会员积分','消费金额 × 积分系数']],
+ [['新增会员数','COUNTD(新会员编号)',3981],['复购人数','COUNTD(复购会员编号)',2423],['会员积分','消费金额 × 积分系数'],['净销售额','会员交易金额 - 会员退款金额'],['折扣金额','会员优惠金额 + 优惠券金额']],
  [['库存量','SUM(库存数量)',32560],['库存金额','库存数量 × 成本单价']],
  [['采购量','SUM(采购数量)',8610],['采购金额','采购数量 × 采购单价']],
  [['在职人数','COUNTD(员工编号)',591],['出勤时长','下班时间 - 上班时间']]
@@ -747,8 +747,8 @@ function list(){
  }else{
  const available=peers(s.src)
  $('results').innerHTML=available.filter(a=>a.name.includes(s.search.trim())).map(a=>`<button class="item target ${a.id===s.dest?'selected':''}" data-act="target" role="option" aria-selected="${a.id===s.dest}" data-id="${a.id}">${ic('Share2',16,'blue')}${a.name}</button>`).join('')||moveEmpty(available.length?'未找到匹配的语义模型':null)
- $('quantity').innerHTML=''
- $('confirm').disabled=s.dest===null||!linked(s.src,s.dest)||[...ids].some(id=>invalid(res(id)))
+ $('quantity').innerHTML=s.retry?'待重试 <span class="blue">'+ids.size+'</span> 项':''
+ $('confirm').disabled=s.dest===null||!linked(s.src,s.dest)||!ids.size
  }}
 function dialog(){
  const s=step
@@ -768,17 +768,48 @@ function dialog(){
  if(noTargets){$('gotit').focus();return}
  list();$(one?'resSearch':'targetSearch').focus()
 }
+function conflict(x,dest){
+ return owned(dest).some(y=>x.type===y.type&&x.name===y.name&&(x.type==='calc'||JSON.stringify(x.path)===JSON.stringify(y.path)))
+}
 function commit(){
  const {src,dest,ids}=step
  if(dest===null||!linked(src,dest)||src===dest){step.warning='目标模型已断开，请重新选择。';step.dest=null;dialog();return}
- if(!ids.size||[...ids].some(id=>res(id).at!==src||invalid(res(id)))){step.warning='部分资源已不可用，请返回上一步重新选择。';dialog();return}
- last={src,dest,ids:[...ids]};for(const id of ids)res(id).at=dest
- step=null;openModel(dest,last.ids[0]);notify(`已将 ${ids.size} 项资源移至「${name(dest)}」`)
+ if(!ids.size)return
+ const ok=[],retry=[],failed=[]
+ for(const id of ids){
+  const x=res(id)
+  if(!x||x.at!==src||invalid(x)){
+   failed.push('「'+esc(x?.name||'所选资源')+'」'+(!x?'已不存在':x.at!==src?'已被移走':'已失效'))
+  }else if(conflict(x,dest)){
+   retry.push(id)
+  }else ok.push(id)
+ }
+ if(ok.length){
+  last={src,dest,ids:ok}
+  for(const id of ok)res(id).at=dest
+ }
+ const count=ids.size-ok.length
+ if(!count){
+  step=null;openModel(dest,ok[0]);notify(`已将 ${ok.length} 项资源移至「${name(dest)}」`);return
+ }
+ const msg=ok.length?`部分失败，已移动 ${ok.length} 项，${count} 项未移动`:count===1?'移动失败':'全部失败，'+count+' 项均未移动'
+ const details=[]
+ for(const kind of ['calc','metric']){
+  const names=retry.map(res).filter(x=>x.type===kind).map(x=>'「'+esc(x.name)+'」')
+  if(names.length)details.push(name(dest)+'中已有同名'+title[kind]+names.join('、'))
+ }
+ details.push(...failed)
+ const warning=details.join('。')+'。'+(retry.length?'请更换目标或解决重名后重试。':'请重新选择可用资源。')
+ Object.assign(step,{ids:new Set(retry),retry:!!retry.length,phase:retry.length?2:1,warning,dest:null,q:'',search:'',folded:new Set()})
+ render()
+ notify(msg+(retry.length===count?'，'+(count===1?title[res(retry[0]).type]:'资源')+'重名':'，请检查资源状态'),true)
 }
 function scenario(){
  let state=cut!==null?name(cut)+' 已断开':step?step.phase===1?'可同时选择指标和计算字段':step.dest===null?'选择目标后可模拟提交前断连':'可模拟提交前断连':last?name(last.src)+' → '+name(last.dest)+' · 已移动 '+last.ids.length+' 项':'悬停「销售分析模型」，点击行末的 ⋮ → 跨模型移动资源'
  if(!last&&!step&&screen==='edit'&&cut===null)state='返回「语义模型」页签，从模型行的更多菜单发起跨模型移动'
  if(!last&&!step&&screen==='home'&&(query||closed.has(0)))state='悬停语义模型，点击行末的 ⋮ → 跨模型移动资源'
+ if(step?.phase===2&&step.src===0&&step.dest===null&&cut===null&&[...step.ids].some(id=>conflict(res(id),3)))state='选择「会员分析模型」可体验重名冲突'
+ if(step?.retry&&cut===null)state='仅保留可重试的失败项，已移动的资源不受影响'
  if(step?.phase===1&&!peers(step.src).length)state='当前模型暂无可选目标'
  $('scenario').innerHTML=`<div class="row ellipsis"><span class="row demo">${ic('FlaskConical')} 交互演示</span><span class="divider"></span><span class="ellipsis muted scenarioText">${state}</span></div>
  <div class="row">${step&&cut===null&&step.phase===1?'':`<button class="btn" data-act="simulate" ${step&&cut===null&&step.dest===null?'disabled':''}>${ic(cut===null?'unlink':'link',15)}${cut!==null?'恢复连通':!last&&!step?'体验移动后断连':'模拟断连'}</button>`}<button class="action" data-act="reset">${ic('RotateCcw',15)}重置</button></div>`
@@ -843,8 +874,8 @@ document.addEventListener('click',ev=>{
  case 'toggleGroup':{let rows=choices(kind).filter(x=>!invalid(x)),all=rows.every(x=>s.ids.has(x.id));rows.forEach(x=>all?s.ids.delete(x.id):s.ids.add(x.id));refreshList(b);break}
  case 'deselect':s.ids.clear();refreshList();break
  case 'next':if(s.ids.size){s.phase=2;s.warning='';dialog();scenario()}break
- case 'prev':s.phase=1;s.warning='';dialog();scenario();break
- case 'target':s.dest=id;s.warning='';if(document.querySelector('.dialogBody .alert'))document.querySelector('.dialogBody .alert').remove();refreshList(b);scenario();break
+ case 'prev':s.phase=1;s.retry=false;s.warning='';dialog();scenario();break
+ case 'target':if(s.retry)$('notice').innerHTML='';s.dest=id;s.warning='';if(document.querySelector('.dialogBody .alert'))document.querySelector('.dialogBody .alert').remove();refreshList(b);scenario();break
  case 'confirm':commit();break
  case 'cancel':cancel();break
  case 'reset':reset();notify('已重置演示数据');break
@@ -852,7 +883,7 @@ document.addEventListener('click',ev=>{
  }
 })
 function cancel(){
- let src=step.src;step=null;render();document.querySelector('[data-act="modelMenu"][data-id="'+src+'"]')?.focus({preventScroll:true})
+ let src=step.src;if(step.retry)$('notice').innerHTML='';step=null;render();document.querySelector('[data-act="modelMenu"][data-id="'+src+'"]')?.focus({preventScroll:true})
 }
 document.addEventListener('input',ev=>{
  const el=ev.target

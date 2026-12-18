@@ -756,7 +756,7 @@ function list(){
  }else{
  const available=peers(s.src)
  $('results').innerHTML=available.filter(a=>a.name.includes(s.search.trim())).map(a=>`<button class="item target ${a.id===s.dest?'selected':''}" data-act="target" ${pending.has(a.id)?'aria-disabled="true" data-tip="该语义模型有未提交内容，请提交后再选择。"':''} role="option" aria-selected="${a.id===s.dest}" data-id="${a.id}">${ic('Share2',16,'blue')}${a.name}</button>`).join('')||moveEmpty(available.length?'未找到匹配的语义模型':null)
- $('quantity').innerHTML=s.retry?'待重试 <span class="blue">'+ids.size+'</span> 项':''
+ $('quantity').innerHTML=''
  $('confirm').disabled=s.dest===null||pending.has(s.dest)||!linked(s.src,s.dest)||!ids.size
  }}
 function dialog(){
@@ -783,7 +783,7 @@ function conflict(x,dest){
  return owned(dest).some(y=>x.type===y.type&&x.name===y.name&&(x.type==='calc'||JSON.stringify(x.path)===JSON.stringify(y.path)))
 }
 function resultDialog(s){
- const {dest,ok,errors}=s.result
+ const {dest,ok,errors,disconnected}=s.result
  const count=errors.length
  const heading=!count?'移动成功':ok.length?'部分移动失败':'移动失败'
  const icon=!count?'<path d="M19 32l9 9 17-18"/>':'<path d="M32 17v15"/><circle cx="32" cy="45" r="4" stroke="none" fill="white"/>'
@@ -792,14 +792,15 @@ function resultDialog(s){
  const details=[...lines].map(([why,rows])=>`<li>移动失败的资源：${rows.map(esc).join('、')}<br>详细原因：${esc(why)}</li>`).join('')
  $('overlay').innerHTML=`<section class="modal result" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="statusIcon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${!count?'#20bb88':'#faab22'}"/><g stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">${icon}</g></svg></div>
  <div><h2 id="modalTitle">${heading}</h2>${count?`<p>移动失败（${count} 个资源）</p>`:''}${ok.length?`<p>已成功移动 ${ok.length} 个资源至「${name(dest)}」</p>`:''}</div>
- <div class="row"><button class="btn" data-act="cancel">我知道了</button>${ok.length?`<button class="btn ${count?'':'primary'}" data-act="openTarget">打开目标语义模型</button>`:''}${count?`<button class="btn primary" data-act="retry">${s.ids.size?(!linked(s.src,dest)?'重新选择目标':'重试失败项'):'重新选择资源'}</button>`:''}</div>
+ <div class="row"><button class="btn ${!ok.length&&!disconnected?'primary':''}" data-act="cancel">我知道了</button>${ok.length?'<button class="btn primary" data-act="openTarget">打开目标语义模型</button>':''}${disconnected?'<button class="btn primary" data-act="changeTarget">重新选择目标</button>':''}</div>
  ${details?`<ul class="reason">${details}</ul>`:''}</section>`
  document.querySelector('.result .primary').focus()
 }
 function commit(){
  const {src,dest,ids}=step
  if(!ids.size||step.phase!==2)return
- const ok=[],retry=[],errors=[]
+ const ok=[],stillAvailable=[],errors=[]
+ const disconnected=dest!==null&&!linked(src,dest)
  const blocked=pending.has(src)?'来源语义模型有未提交内容，请提交后再移动。':pending.has(dest)?'目标语义模型有未提交内容，请提交后再选择。':dest===null||!linked(src,dest)||src===dest?'目标语义模型已断开，请重新选择。':''
  for(const id of ids){
   const x=res(id)
@@ -807,11 +808,11 @@ function commit(){
    errors.push([x?.name||'所选资源',!x?'资源已不存在。':x.at!==src?'资源已被移走。':'资源已失效。'])
   }else if(blocked||conflict(x,dest)){
    errors.push([x.name,blocked||name(dest)+'中已有同名'+title[x.type]+'。'])
-   retry.push(id)
+   if(disconnected)stillAvailable.push(id)
   }else ok.push(id)
  }
  if(ok.length){last={src,dest,ids:ok};for(const id of ok)res(id).at=dest}
- Object.assign(step,{ids:new Set(retry),retry:!!retry.length,phase:3,result:{dest,ok,errors},warning:'',dest:null,q:'',search:'',folded:new Set()})
+ Object.assign(step,{ids:new Set(stillAvailable),phase:3,result:{dest,ok,errors,disconnected},warning:'',dest:null,q:'',search:'',folded:new Set()})
  render()
 }
 function scenario(){
@@ -819,9 +820,8 @@ function scenario(){
  if(!last&&!step&&screen==='edit'&&cut===null)state='返回「语义模型」页签，从模型行的更多菜单发起跨模型移动'
  if(!last&&!step&&screen==='home'&&(query||closed.has(0)))state='悬停语义模型，点击行末的 ⋮ → 跨模型移动'
  if(step?.phase===2&&step.src===0&&step.dest===null&&cut===null&&[...step.ids].some(id=>conflict(res(id),3)))state='选择「会员分析模型」可体验重名冲突'
- if(step?.retry&&cut===null)state='仅保留可重试的失败项，已移动的资源不受影响'
  if(step?.phase===1&&!peers(step.src).length)state='当前模型暂无可选目标'
- if(step?.phase===3)state=step.result.ok.length?'可直接打开目标语义模型核对结果':'查看失败原因后重新选择'
+ if(step?.phase===3)state=step.result.ok.length?'可直接打开目标语义模型核对结果':step.result.disconnected?'目标模型已断开，可重新选择目标':'查看未移动的资源和失败原因'
  if(step?.phase===1&&pending.has(step.src))state='可继续勾选，在演示栏模拟提交后继续'
  const demoId=step?.phase===1?step.src:step?.dest??step?.pendingId??7
  $('scenario').innerHTML=`<div class="row ellipsis"><span class="row demo">${ic('FlaskConical')} 交互演示</span><span class="divider"></span><span class="ellipsis muted scenarioText">${state}</span></div>
@@ -886,14 +886,14 @@ document.addEventListener('click',ev=>{
  case 'toggleGroup':{let rows=choices(kind).filter(x=>!invalid(x)),all=rows.every(x=>s.ids.has(x.id));rows.forEach(x=>all?s.ids.delete(x.id):s.ids.add(x.id));refreshList(b);break}
  case 'deselect':s.ids.clear();refreshList();break
  case 'next':if(s.ids.size&&!pending.has(s.src)){s.phase=2;s.warning='';dialog();scenario()}break
- case 'prev':s.phase=1;s.retry=false;s.warning='';dialog();scenario();break
- case 'target':if(pending.has(id))break;if(s.retry)$('notice').innerHTML='';s.dest=id;s.warning='';if(document.querySelector('.dialogBody .alert'))document.querySelector('.dialogBody .alert').remove();refreshList(b);scenario();break
+ case 'prev':s.phase=1;s.warning='';dialog();scenario();break
+ case 'target':if(pending.has(id))break;s.dest=id;s.warning='';if(document.querySelector('.dialogBody .alert'))document.querySelector('.dialogBody .alert').remove();refreshList(b);scenario();break
  case 'pending':{
  const k=s.phase===1?s.src:s.dest??s.pendingId??7
  if(pending.has(k)){pending.delete(k);s.warning='';s.pendingId=null}
  else{pending.add(k);if(s.phase===2){s.pendingId=k;s.dest=null;s.warning='目标语义模型有未提交内容，请提交后再选择或改选其他模型。'}}
  dialog();scenario();break}
- case 'retry':s.phase=s.ids.size&&!pending.has(s.src)?2:1;s.result=null;dialog();scenario();break
+ case 'changeTarget':if(!s.result?.disconnected)break;s.phase=s.ids.size&&!pending.has(s.src)?2:1;s.result=null;dialog();scenario();break
  case 'openTarget':{const {dest,ok}=s.result;step=null;openModel(dest,ok[0]);break}
  case 'confirm':commit();break
  case 'cancel':cancel();break
@@ -902,7 +902,7 @@ document.addEventListener('click',ev=>{
  }
 })
 function cancel(){
- let src=step.src;if(step.retry)$('notice').innerHTML='';step=null;render();document.querySelector('[data-act="modelMenu"][data-id="'+src+'"]')?.focus({preventScroll:true})
+ let src=step.src;step=null;render();document.querySelector('[data-act="modelMenu"][data-id="'+src+'"]')?.focus({preventScroll:true})
 }
 document.addEventListener('input',ev=>{
  const el=ev.target

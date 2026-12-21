@@ -71,7 +71,26 @@ button,.btn,.iconbtn,.check,.select,.search,.leaf,.groupRow,.item,.tag{border-ra
 @media(max-width:940px){.sub:not(.mini){width:52px}.welcome{padding:10px}.rail{width:60px}.library{width:282px}.welcome h1{margin-bottom:32px;font-size:18px}}
 @media(max-width:720px){.library{width:100%}.top{padding:0 10px}.menuBox button{min-height:34px}}
 .fd-check{flex:none}.modal button:disabled .fd-check{opacity:.45}.sub .active{color:#1677ff;background:#e6f4ff}
-.modal .target.selected{background:#e5efff;color:#2c60db}.modal .target{height:36px}.modal .choice,.modal .groupRow{height:29px;gap:4px;margin-top:0}.modal .groupRow button{gap:4px;height:100%}.modal .salesGroup{background:transparent;padding-left:34px;font-weight:400}.modal .subChoice{padding-left:58px}.modal .choice{border-radius:2px}.salesHead{display:flex;align-items:center;gap:6px;height:32px;padding-left:10px;width:100%;justify-content:flex-start}.salesHead:hover{background:var(--bg)}.nested .leaf{padding-left:48px}
+.modal .target.selected{background:#e5efff;color:#2c60db}.modal .target{height:36px}.modal .choice,.modal .groupRow{font:inherit;font-size:12px;line-height:20px;height:28px;padding:0 8px;gap:4px;border-radius:4px;margin-top:0;background:transparent;color:#1f3455}
+.modal :is(.choice,.groupRow)+:is(.choice,.groupRow){margin-top:2px}
+.modal .groupRow button{height:100%;gap:4px}
+.modal .groupRow .foldButton{justify-content:flex-start;padding-left:var(--indent);flex:1;min-width:0}
+.modal .foldButton>.ic:first-child{color:var(--muted)}
+.modal .choice:not(.searchChoice) .resIcon{margin-left:calc(20px + var(--indent))}
+.modal .choice:enabled:hover,.modal .groupRow:hover{background:rgba(9,30,64,.05)}
+.modal .choice:disabled{color:var(--soft)}
+.modal .choice .resIcon{flex:none}
+#typeFilters:not([hidden]){display:flex;gap:8px;margin:-4px 0 -12px;border-bottom:1px solid var(--line);padding-bottom:12px;flex:none}
+#typeFilters button{height:28px;padding:0 8px;line-height:20px;border-radius:6px;font-size:12px;background:rgba(9,30,64,.07)}
+#typeFilters button:hover{background:#edf3ff}
+#typeFilters button[aria-pressed=true]{background:#dfebff;color:var(--blue)}
+.matchType{height:40px;display:flex;align-items:center;color:#405577;padding:0 4px;font-size:12px}
+.modal .choice.searchChoice{padding:8px 4px;height:64px;display:grid;grid-template-columns:16px 16px minmax(0,1fr);align-items:start;line-height:20px;gap:4px;margin:0}
+.searchChoice>.fd-check,.searchChoice>.resIcon{margin-top:2px}
+.matchText{display:flex;flex-direction:column;gap:4px;min-width:0}
+.matchText mark{background:transparent;color:#fa9900}
+.matchPath{color:#5c6b82}
+.salesHead{display:flex;align-items:center;gap:6px;height:32px;padding-left:10px;width:100%;justify-content:flex-start}.salesHead:hover{background:var(--bg)}.nested .leaf{padding-left:48px}
 .failedPreview{height:calc(100% - 30px);min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;color:#536783;padding:0 4px 56px}.failedPreview b{font-size:14px;color:#091e40}
 #quantity{display:flex;align-items:center;gap:12px;line-height:20px}
 #quantity .selectionCount{white-space:nowrap}
@@ -724,7 +743,7 @@ function preview(x,controlsOnly=false){
  <div class="plot">${[0,1,2,3,4].map(n=>`<div class="gridline" style="bottom:${n*25}%"><span>${n&&top>=10000?Number((top*n/40000).toFixed(2))+'万':Number((top*n/4).toFixed(1))}</span></div>`).join('')}${cats.map((c,i)=>`<div tabindex="0" class="column" data-tip="${c}　${x.name}　${format(values[i])}"><i style="height:${values[i]/top*100}%"></i><span>${c}</span></div>`).join('')}</div>`}`
 }
 function start(i){
- step={src:i,phase:1,ids:new Set(),dest:null,q:'',search:'',warning:'',folded:new Set()}
+ step={src:i,phase:1,ids:new Set(),dest:null,q:'',typeFilter:'all',search:'',warning:'',folded:new Set()}
  $('notice').innerHTML='';dialog();scenario()
 }
 function check(s){return ic(s===true?'fdOn':s?'fdPartial':'fdOff',16,'fd-check')}
@@ -739,17 +758,28 @@ function moveEmpty(message){
 function list(){
  const s=step, ids=s.ids
  if(s.phase===1){
- const leaf=x=>`<button class="item choice ${x.path.length?'subChoice':''}" style="padding-left:${34+24*x.path.length}px" role="checkbox" aria-checked="${ids.has(x.id)}" data-act="pick" data-id="${x.id}" ${invalid(x)?'disabled':''}>${check(ids.has(x.id))}${icon(x)}<span class="ellipsis ${invalid(x)?'error':''}">${x.name}</span></button>`
+ const q=s.q.trim(), filters=$('typeFilters')
+ filters.hidden=!q
+ for(const btn of filters.children)btn.setAttribute('aria-pressed',String(btn.dataset.kind===s.typeFilter))
+ const highlight=str=>str.split(q).map(esc).join('<mark>'+esc(q)+'</mark>')
+ const leaf=x=>{
+ const path=[name(s.src),title[x.type],...x.path].join(' / ')
+ const text=q?`<span class="matchText"><span class="ellipsis">${highlight(x.name)}</span><span class="ellipsis matchPath" title="${esc(path)}">${highlight(path)}</span></span>`:`<span class="ellipsis">${esc(x.name)}</span>`
+ return `<button class="item choice ${q?'searchChoice':''}" style="--indent:${20*(1+x.path.length)}px" role="checkbox" aria-checked="${ids.has(x.id)}" data-act="pick" data-id="${x.id}" ${invalid(x)?'disabled':''}>${check(ids.has(x.id))}${icon(x)}<span style="display:contents" class="${invalid(x)?'error':''}">${text}</span></button>`
+ }
  function group(t,path=[],rows=choices(t)){
  const usable=rows.filter(x=>!invalid(x)),count=usable.filter(x=>ids.has(x.id)).length,label=esc(path.at(-1)??title[t])
  if(!rows.length)return ''
- const all=count>0&&count===usable.length
- return `<div class="groupRow ${path.length?'salesGroup':''}" ${path.length?'style="padding-left:'+(10+24*path.length)+'px"':''}><button data-act="toggleGroup" data-kind="${t}" aria-label="全选${label}" role="checkbox" aria-checked="${all?'true':count?'mixed':'false'}" ${usable.length?'':'disabled'}>${check(all||count)}${path.length?ic('folder',16):''}${label} <span class="muted small">${rows.length}</span></button>
- <button data-act="foldPick" class="grow" style="justify-content:flex-end" data-kind="${t}" aria-expanded="${!s.folded.has(t)}" aria-label="展开或收起${label}">${ic(s.folded.has(t)?'ChevronRight':'ChevronDown',16)}</button></div>
- ${s.folded.has(t)?'':nestedRows(rows,path,(items,sub)=>group(folderKey(sub),sub,items),leaf)}`
+ const all=count>0&&count===usable.length, open=!s.folded.has(t)
+ return `<div class="groupRow" style="--indent:${20*path.length}px"><button data-act="toggleGroup" data-kind="${t}" aria-label="全选${label}" role="checkbox" aria-checked="${all?'true':count?'mixed':'false'}" ${usable.length?'':'disabled'}>${check(all||count)}</button>
+ <button data-act="foldPick" class="foldButton" data-kind="${t}" aria-expanded="${open}" aria-label="展开或收起${label}">${ic(open?'triD':'triR')}${path.length?ic('folder'):''}<span class="ellipsis">${label}</span><span class="muted">${rows.length}</span></button></div>
+ ${open?nestedRows(rows,path,(items,sub)=>group(folderKey(sub),sub,items),leaf):''}`
  }
  $('results').innerHTML=['calc','metric'].map(t=>{
- return group(t)
+ if(!q)return group(t)
+ if(s.typeFilter!=='all'&&s.typeFilter!==t)return ''
+ const rows=choices(t)
+ return rows.length?`<section aria-label="${title[t]}"><div class="matchType">${title[t]}</div>${rows.map(leaf).join('')}</section>`:''
  }).join('')||moveEmpty(owned(s.src).length?'未找到匹配的指标或计算字段':'暂无可移动的指标或计算字段')
  $('quantity').innerHTML=`<span class="selectionCount">已选 <span class="blue">${ids.size}</span> 项</span>${ids.size?'<button class="action" data-act="deselect">清空</button>':''}`
  $('next').disabled=!ids.size||pending.has(s.src)
@@ -774,6 +804,7 @@ function dialog(){
  ${one?`<div class="row"><span class="muted">来源模型</span>${ic('Share2',16,'blue')}<b>${name(s.src)}</b></div>`:'<div class="row">请选择一个目标语义模型</div>'}
  ${noTargets?moveEmpty():''}
  ${noTargets?'':one?search('resSearch','搜索指标或计算字段',s.q):search('targetSearch','搜索语义模型',s.search)}
+ ${one&&!noTargets?`<div id="typeFilters" role="group" aria-label="筛选资源类型" hidden>${['all','calc','metric'].map(t=>`<button data-act="typeFilter" data-kind="${t}">${title[t]||'全部'}</button>`).join('')}</div>`:''}
  <div class="results" style="${noTargets?'display:none':''}" id="results" ${one?'':'role="listbox" aria-label="连通的语义模型"'}></div>
  </div><div class="dialogFoot">${noTargets?'<div class="grow"></div><button class="btn primary" id="gotit" data-act="cancel">知道了</button>':`<div class="grow ellipsis" id="quantity"></div><button class="btn" data-act="cancel">取消</button>${one?'<button id="next" class="btn primary" data-act="next">下一步</button>':'<button class="btn" data-act="prev">上一步</button><button id="confirm" class="btn primary" data-act="confirm">确定</button>'}`}</div></section>`
  if(noTargets){$('gotit').focus();return}
@@ -812,7 +843,7 @@ function commit(){
   }else ok.push(id)
  }
  if(ok.length){last={src,dest,ids:ok};for(const id of ok)res(id).at=dest}
- Object.assign(step,{ids:new Set(stillAvailable),phase:3,result:{dest,ok,errors,disconnected},warning:'',dest:null,q:'',search:'',folded:new Set()})
+ Object.assign(step,{ids:new Set(stillAvailable),phase:3,result:{dest,ok,errors,disconnected},warning:'',dest:null,q:'',typeFilter:'all',search:'',folded:new Set()})
  render()
 }
 function scenario(){
@@ -881,6 +912,7 @@ document.addEventListener('click',ev=>{
  case 'inspect':focusId=id;tab=0;dimension='汇总';tree();detail();break
  case 'tab':tab=id;detail();break
  case 'clear':{let el=$(b.dataset.input);el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();break}
+ case 'typeFilter':s.typeFilter=kind;list();$('results').scrollTop=0;break
  case 'foldPick':if(s.folded.has(kind))s.folded.delete(kind);else s.folded.add(kind);refreshList(b);break
  case 'pick':if(s.ids.has(id))s.ids.delete(id);else s.ids.add(id);refreshList(b);break
  case 'toggleGroup':{let rows=choices(kind).filter(x=>!invalid(x)),all=rows.every(x=>s.ids.has(x.id));rows.forEach(x=>all?s.ids.delete(x.id):s.ids.add(x.id));refreshList(b);break}
@@ -907,7 +939,7 @@ function cancel(){
 document.addEventListener('input',ev=>{
  const el=ev.target
  if(el.id==='props'){showProps=el.checked;detail()}
- if(el.id==='resSearch'){step.q=el.value;step.folded.clear();list()}
+ if(el.id==='resSearch'){step.q=el.value;if(!step.q.trim())step.typeFilter='all';list();$('results').scrollTop=0}
  if(el.id==='targetSearch'){step.search=el.value;if(step.dest!==null&&!name(step.dest).includes(el.value.trim()))step.dest=null;list();scenario()}
  if(el.id==='modelSearch'){query=el.value;modelList();scenario()}
  if(el.id==='treeSearch'){filter=el.value;groups={dataset:!!filter,calc:true,metric:true};tree()}
